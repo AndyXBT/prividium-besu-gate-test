@@ -1,0 +1,12 @@
+
+> @repo/permissions-api@0.0.0 db:migrate /tmp/verify/prividium-core/apps/permissions-api
+> drizzle-kit migrate
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/tmp/verify/prividium-core/apps/permissions-api/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[⣯] applying migrations...[2K[1G[⣟] applying migrations...[2K[1G[⡿] applying migrations...[2K[1G[⢿] applying migrations...[2K[1G[✓] migrations applied successfully!
+> @repo/permissions-api@0.0.0 db:seed /tmp/verify/prividium-core/apps/permissions-api
+> tsx scripts/seed.ts
+
+[08:28:02.673] [32mINFO[39m: [36mBaseline roles applied.[39m
