@@ -1,0 +1,2 @@
+-P OUTPUT ACCEPT
+-A OUTPUT -p tcp -m multiport --dports 8545:8548 -m owner --uid-owner 1000 -j REJECT --reject-with icmp-port-unreachable
