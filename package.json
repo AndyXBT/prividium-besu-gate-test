@@ -1,0 +1,2 @@
+{ "name": "prividium-over-besu-gate-test", "private": true, "type": "module",
+  "dependencies": { "solc": "0.8.30", "viem": "2.38.0" } }
