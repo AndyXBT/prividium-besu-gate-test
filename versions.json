@@ -1,0 +1,7 @@
+{
+  "besu": "besu/v26.11.3/linux-x86_64/openjdk-java-25",
+  "peers": "0x3",
+  "core": "4f1347d8b42928777afad8902300037e3fbf54e5",
+  "node": "v22.24.0",
+  "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+}
