@@ -1,0 +1,51 @@
+== 1. Revocation while the session stays open (same token throughout)
+officer records a loan                                               OK mined, status=success
+officer records a loan for custB                                     OK mined, status=success
+role removed -> officer records again, no delay                      REFUSED [HTTP 200, -32001] Forbidden
+role restored -> officer records                                     OK mined, status=success
+function rule deleted -> officer records                             REFUSED [HTTP 200, -32001] Forbidden
+role and rule both gone -> officer sends straight to the node        OK mined, status=success
+
+== 2. Event reads: eth_getLogs for LoanRecorded (contract address filter)
+proxy: auditor                                                       4 log(s): custA,custB,custA,custA
+proxy: custA                                                         3 log(s): custA,custA,custA
+proxy: custB                                                         1 log(s): custB
+proxy: officer                                                       0 log(s): 
+proxy: deployer                                                      0 log(s): 
+node : no login                                                      4 log(s): custA,custB,custA,custA
+proxy: auditor asks for receipt of the first loan tx (sent by officer) receipt with 1 log(s)
+proxy: custA asks for receipt of the first loan tx (sent by officer) receipt with 1 log(s)
+proxy: custB asks for receipt of the first loan tx (sent by officer) null
+node : same receipt, no login                                        receipt with 1 log(s)
+
+== 3. Contract deployment
+proxy: user without deploy permission                                REFUSED [HTTP 200, -32001] Forbidden
+node : same user                                                     OK mined, status=success
+proxy: same user after contract_deployment is granted                OK mined, status=success
+
+== 4. Besu account allowlist together with Prividium rules
+Prividium allows, Besu allowlist does not: officer via proxy         REFUSED [HTTP 200, -32007] Sender account not authorized to send transactions
+both allow: officer via proxy                                        OK mined, status=success
+Besu allows, Prividium does not: custB via proxy                     REFUSED [HTTP 200, -32001] Forbidden
+Besu allows, Prividium does not: custB direct to node                OK mined, status=success
+proxy: custB reads custA balance                                     REFUSED [HTTP 200, -32001] Forbidden
+node : custB (still allowlisted) reads custA balance                 OK 0x0..7b
+node : custB removed from allowlist, sends a tx                      REFUSED [HTTP 200, -32007] Sender account not authorized to send transactions
+node : custB removed from allowlist, reads custA balance             OK 0x0..7b
+
+== 5. What Prividium keeps a record of
+audit events by action type                                          {"user.update":5,"role.create":4,"contract-function-permission.create":3,"contract-function-permission.delete":1,"contract-event-permission.create":2,"contract.create":1,"auth.login_succeeded":6,"user.create-by-admin":5}
+audited database changes                                             {"contract_deployments:INSERT":1,"user_wallets:INSERT":11,"user_wallets:UPDATE":11,"user_roles:INSERT":8,"users:UPDATE":5,"roles:INSERT":6,"contract_function_permission_roles:INSERT":2,"contract_function_permissions:INSERT":3,"user_roles:DELETE":2,"contract_function_permissions:DELETE":1,"contract_function_permission_roles:DELETE":1,"contract_event_permissions_roles:INSERT":2,"contract_event_permissions:INSERT":2,"function_argument_restrictions:INSERT":1,"contracts:INSERT":1,"users:INSERT":6,"roles:UPDATE":1,"deployment_identity:INSERT":1}
+database dump: control search for the officer wallet address         found in public.db_mutation_audit_logs, public.siwe_challenge_log, public.user_wallets
+database dump: hash of a tx sent through the proxy                   NOT found
+database dump: hash of a tx sent straight to the node                NOT found
+Prividium application log (info level): hash of the proxy tx         NOT found
+
+== 6. Mitigation: node RPC ports closed to the end-user OS account
+before rule: end user -> node 8545                                   reachable
+after rule : end user -> node 8545                                   blocked (curl exit 7)
+after rule : end user -> node 8546                                   blocked (curl exit 7)
+after rule : end user -> node 8547                                   blocked (curl exit 7)
+after rule : end user -> node 8548                                   blocked (curl exit 7)
+after rule : end user -> Prividium proxy                             reachable
+after rule : Prividium -> node (officer records via proxy)           OK mined, status=success
